@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude de cas — Statuts et cotisations du TNS · TMK Performances</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --navy:#0d2b56; --gold:#c8a96b; --blue:#0f4c81; --sky:#e8f1fc;
+  --green:#2F7A4F; --red:#B23B3B; --amber:#B5852A;
+  --ink:#1c2432; --muted:#5b6675; --line:#dfe6f0; --bg:#f4f7fc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,Arial,sans-serif; color:var(--ink);
+  background:var(--bg); line-height:1.55; font-size:16px;
+  -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; user-select:none;
+}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif; font-weight:700; margin:0}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px 60px}
+
+/* --- bandeaux --- */
+.fictif{background:#B23B3B;color:#fff;text-align:center;font-size:12.5px;
+  letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;font-weight:700}
+header.hdr{background:var(--navy);color:#fff;padding:26px 18px 22px;border-bottom:4px solid var(--gold)}
+header.hdr .inner{max-width:960px;margin:0 auto}
+.brand{font-family:'Fraunces',serif;font-size:15px;letter-spacing:.08em;color:var(--gold);
+  text-transform:uppercase;margin-bottom:10px}
+header.hdr h1{font-size:29px;line-height:1.2;color:#fff}
+header.hdr p.sub{margin:8px 0 0;color:#c9d7ea;font-size:15px}
+
+/* --- cartes --- */
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin:20px 0;
+  box-shadow:0 1px 2px rgba(13,43,86,.05)}
+.card h2{font-size:21px;color:var(--navy)}
+.card h3{font-size:17px;color:var(--blue);margin-top:18px}
+.lead{color:var(--muted);font-size:15px}
+
+/* --- écran identité --- */
+#screen-id .card{max-width:620px;margin:34px auto}
+.field{margin:14px 0}
+.field label{display:block;font-weight:700;font-size:14px;color:var(--navy);margin-bottom:5px}
+.field input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:7px;
+  font-family:inherit;font-size:16px;background:#fff}
+.field input:focus{outline:2px solid var(--gold);outline-offset:1px}
+
+/* --- boutons --- */
+.btn{display:inline-block;background:var(--navy);color:#fff;border:none;border-radius:7px;
+  padding:13px 24px;font-family:'Nunito',sans-serif;font-weight:700;font-size:15.5px;cursor:pointer}
+.btn:hover:not(:disabled){background:#123a72}
+.btn:disabled{background:#b6c1d1;cursor:not-allowed}
+.btn.gold{background:var(--gold);color:#22303f}
+.btn.gold:hover:not(:disabled){background:#d6bb84}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+
+/* --- barre stagiaire --- */
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;
+  background:var(--navy);color:#fff;border-radius:9px;padding:12px 18px;margin:20px 0 0;font-size:14.5px}
+.bar .who{font-weight:700}
+.bar .prog{color:#c9d7ea}
+
+/* --- dossier / encadrés --- */
+.dossier{background:var(--sky);border-left:5px solid var(--blue);border-radius:0 8px 8px 0;
+  padding:16px 20px;margin:16px 0}
+.consigne{background:#fdf7ec;border-left:5px solid var(--gold);border-radius:0 8px 8px 0;
+  padding:16px 20px;margin:16px 0;font-size:15px}
+.alerte{background:#fbeeee;border-left:5px solid var(--red);border-radius:0 8px 8px 0;padding:14px 18px;margin:14px 0}
+.fiche{border:1px solid var(--line);border-radius:9px;padding:14px 18px;margin:12px 0;background:#fcfdff}
+.fiche .nom{font-family:'Fraunces',serif;font-weight:700;color:var(--navy);font-size:16.5px}
+.fiche .role{color:var(--gold);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.fiche ul{margin:8px 0 0;padding-left:20px;font-size:14.7px}
+
+/* --- barème --- */
+details.bareme{border:1px solid var(--line);border-radius:9px;background:#fff;margin:18px 0;padding:0}
+details.bareme summary{cursor:pointer;padding:14px 20px;font-weight:700;color:var(--navy);
+  font-family:'Fraunces',serif;font-size:16px}
+details.bareme .inner{padding:0 20px 18px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
+th{background:var(--navy);color:#fff;text-align:left;padding:9px 11px;font-weight:700;font-size:13.5px}
+td{padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:var(--sky)}
+.src{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+/* --- étapes --- */
+.etape{background:#fff;border:1px solid var(--line);border-radius:10px;margin:20px 0;overflow:hidden}
+.etape.locked{opacity:.5}
+.etape-head{display:flex;align-items:center;gap:14px;background:#f7faff;border-bottom:1px solid var(--line);
+  padding:15px 22px}
+.etape-num{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:var(--navy);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700}
+.etape-head h2{font-size:19px;color:var(--navy)}
+.etape-head .pts{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700}
+.etape-body{padding:20px 24px}
+.badge-ok{background:var(--green);color:#fff;border-radius:20px;padding:3px 12px;font-size:12.5px;font-weight:700}
+
+/* --- questions --- */
+.q{border-top:1px solid var(--line);padding:18px 0 4px}
+.q:first-of-type{border-top:none}
+.q .ask{font-weight:700;font-size:15.6px;color:var(--navy);margin-bottom:4px}
+.q .hint{font-size:13.5px;color:var(--muted);margin-bottom:9px}
+.tagmulti{display:inline-block;background:var(--gold);color:#22303f;border-radius:4px;padding:1px 8px;
+  font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-left:6px;vertical-align:2px}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:8px 11px;border:1px solid var(--line);
+  border-radius:7px;margin:6px 0;cursor:pointer;font-size:15px;background:#fff}
+.opts label:hover{border-color:var(--gold)}
+.opts input{margin-top:4px;flex:0 0 auto}
+.opts label.good{border-color:var(--green);background:#f0f7f2}
+.opts label.bad{border-color:var(--red);background:#fbf0f0}
+.numwrap{display:flex;align-items:center;gap:9px;margin-top:4px}
+.numwrap input{width:190px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;
+  font-family:inherit;font-size:15.5px;text-align:right}
+.numwrap .unit{font-weight:700;color:var(--navy)}
+textarea{width:100%;min-height:120px;padding:11px 13px;border:1px solid var(--line);border-radius:7px;
+  font-family:inherit;font-size:15px;resize:vertical;-webkit-user-select:text;user-select:text}
+textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.count{font-size:12.5px;color:var(--muted);text-align:right;margin-top:3px}
+.corr{margin-top:10px;border-radius:8px;padding:12px 15px;font-size:14.6px}
+.corr.ok{background:#f0f7f2;border-left:4px solid var(--green)}
+.corr.ko{background:#fbf0f0;border-left:4px solid var(--red)}
+.corr.open{background:#fdf7ec;border-left:4px solid var(--gold)}
+.corr .verdict{font-weight:700;margin-bottom:4px}
+.corr .verdict.ok{color:var(--green)} .corr .verdict.ko{color:var(--red)}
+.corr .ref{display:block;margin-top:6px;font-size:12.8px;color:var(--muted);font-style:italic}
+.corr ul{margin:6px 0 0;padding-left:20px}
+.etape-actions{border-top:1px solid var(--line);padding:16px 24px;background:#f7faff;display:flex;
+  align-items:center;gap:14px;flex-wrap:wrap}
+.etape-score{font-weight:700;color:var(--navy)}
+
+/* --- résultat --- */
+.circle{width:150px;height:150px;border-radius:50%;margin:6px auto 14px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;color:#fff;font-family:'Fraunces',serif}
+.circle .pc{font-size:35px;font-weight:700;line-height:1}
+.circle .frac{font-size:14px;font-family:'Nunito',sans-serif;margin-top:4px}
+.banner{border-radius:9px;padding:16px 20px;margin:16px 0;font-size:15.5px}
+.banner.ok{background:#f0f7f2;border-left:5px solid var(--green)}
+.banner.ko{background:#fdf7ec;border-left:5px solid var(--amber)}
+footer.ftr{text-align:center;color:var(--muted);font-size:12.6px;padding:26px 18px 40px;line-height:1.7}
+.hidden{display:none!important}
+@media(max-width:640px){
+  header.hdr h1{font-size:23px}
+  .card{padding:18px 16px} .etape-body{padding:16px 15px} .etape-actions{padding:14px 15px}
+  .numwrap input{width:150px}
+}
+</style>
+</head>
+<body>
+<div class="fictif">Document fictif à usage pédagogique</div>
+
+<header class="hdr">
+  <div class="inner">
+    <div class="brand">TMK Performances · Fondamentaux Cible Pro</div>
+    <h1>Étude de cas — L'Atelier du Faubourg</h1>
+    <p class="sub">Séquences 1 &amp; 2 · Les statuts des TNS · Les cotisations de la Sécurité sociale des indépendants</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ===================== ÉCRAN 1 — IDENTITÉ ===================== -->
+<section id="screen-id">
+  <div class="card">
+    <h2>Avant de commencer</h2>
+    <p class="lead">Cette étude de cas mobilise l'ensemble des séquences 1 et 2 : identification des statuts,
+    régimes de rattachement, assiette de cotisations, tranches du PASS, calcul branche par branche et
+    cotisations minimales. Comptez <strong>1 h à 1 h 15</strong>.</p>
+    <p class="lead">Votre nom et votre prénom figureront sur le <strong>bilan PDF</strong> généré à la fin,
+    à remettre à votre formateur.</p>
+    <div class="field">
+      <label for="in-nom">Nom</label>
+      <input id="in-nom" type="text" autocomplete="off" placeholder="DUPONT">
+    </div>
+    <div class="field">
+      <label for="in-prenom">Prénom</label>
+      <input id="in-prenom" type="text" autocomplete="off" placeholder="Marie">
+    </div>
+    <p style="font-size:13.5px;color:var(--muted)">Le copier-coller est désactivé. Une seule tentative :
+    une étape validée ne peut plus être modifiée.</p>
+    <button class="btn" id="btn-start" disabled>Commencer l'étude de cas</button>
+  </div>
+</section>
+
+<!-- ===================== ÉCRAN 2 — CAS ===================== -->
+<section id="screen-case" class="hidden">
+
+  <div class="bar">
+    <span class="who" id="bar-who"></span>
+    <span class="prog" id="bar-prog"></span>
+  </div>
+
+  <div class="card">
+    <h2>Le dossier</h2>
+    <div class="dossier">
+      <p style="margin-top:0"><strong>L'Atelier du Faubourg</strong> est un atelier d'ébénisterie et d'agencement
+      installé dans le Nord. Vous recevez en rendez-vous <strong>Camille Berthaut</strong>, qui vient d'entrer
+      dans sa troisième année d'activité. Elle arrive avec trois de ses interlocuteurs professionnels, tous
+      persuadés d'être « à peu près dans la même situation qu'elle ».</p>
+      <p style="margin-bottom:0">Votre mission : remettre chacun à sa place dans les régimes, puis chiffrer
+      précisément ce que Camille verse à l'Urssaf — et lui expliquer ce qu'elle n'a pas compris.</p>
+    </div>
+
+    <h3>Les protagonistes</h3>
+
+    <div class="fiche">
+      <span class="role">Votre cliente</span>
+      <div class="nom">Camille Berthaut — 34 ans</div>
+      <ul>
+        <li>Ébéniste. Fabrique et pose du mobilier sur mesure.</li>
+        <li>Exerce <strong>en nom propre</strong> (entreprise individuelle), immatriculée au Registre national
+        des entreprises au titre d'une activité artisanale. Aucun salarié.</li>
+        <li>Revenu professionnel : <strong>3 200 €</strong> la première année, <strong>98 000 €</strong> en
+        année 3.</li>
+        <li>Est propriétaire de sa résidence principale.</li>
+      </ul>
+    </div>
+
+    <div class="fiche">
+      <span class="role">Sa cousine</span>
+      <div class="nom">Nadia Ferrand — 39 ans</div>
+      <ul>
+        <li><strong>Gérante minoritaire</strong> d'une SARL de négoce de bois (elle détient 20 % des parts),
+        rémunérée au titre de son mandat de gérance.</li>
+        <li>Affirme à Camille : « nous sommes toutes les deux indépendantes, on cotise pareil ».</li>
+      </ul>
+    </div>
+
+    <div class="fiche">
+      <span class="role">Son principal fournisseur</span>
+      <div class="nom">Marc Delvigne — 52 ans</div>
+      <ul>
+        <li><strong>Gérant majoritaire</strong> d'une SARL de vente de mobilier (achat-revente en l'état).</li>
+        <li>Ne se verse aucune rémunération cette année : « donc je ne paie rien ».</li>
+      </ul>
+    </div>
+
+    <div class="fiche">
+      <span class="role">Son conseil</span>
+      <div class="nom">Léa Ottavi — 45 ans</div>
+      <ul>
+        <li><strong>Expert-comptable</strong> installée en libéral, inscrite à l'ordre.</li>
+        <li>« Moi aussi je suis TNS, donc je suis à la SSI comme vous. »</li>
+      </ul>
+    </div>
+
+    <div class="consigne">
+      <strong>🎯 Consigne.</strong> Traitez les étapes dans l'ordre. Vous ne pouvez valider une étape que
+      lorsque toutes ses questions sont renseignées. <strong>Une fois l'étape validée, vos réponses sont
+      figées</strong> et la correction s'affiche. Les montants sont attendus <strong>en euros, arrondis au
+      centime</strong> (tolérance ± 2 €) ; les taux <strong>en %</strong> (tolérance ± 0,3 point).
+      Le barème de l'année en cours est consultable à tout moment ci-dessous.
+    </div>
+  </div>
+
+  <details class="bareme" id="bareme">
+    <summary>📊 Annexe — Paramètres et taux applicables (à consulter librement)</summary>
+    <div class="inner" id="bareme-body"></div>
+  </details>
+
+  <div id="etapes"></div>
+
+  <div class="card" id="final-block" style="text-align:center">
+    <h2>Terminer</h2>
+    <p class="lead" id="final-msg">Validez les <span id="nb-etapes"></span> étapes pour pouvoir clôturer
+    l'étude de cas et générer votre bilan PDF.</p>
+    <button class="btn gold" id="btn-finish" disabled>Terminer et générer le bilan PDF</button>
+  </div>
+</section>
+
+<!-- ===================== ÉCRAN 3 — RÉSULTAT ===================== -->
+<section id="screen-res" class="hidden">
+  <div class="card" style="text-align:center">
+    <h2>Bilan de l'étude de cas</h2>
+    <div class="circle" id="res-circle"><span class="pc" id="res-pc"></span><span class="frac" id="res-frac"></span></div>
+    <p class="lead" id="res-open"></p>
+  </div>
+  <div class="card">
+    <div id="res-banner"></div>
+    <h3>Résultat par étape</h3>
+    <table id="res-table"></table>
+    <p class="src" id="res-pdf"></p>
+    <button class="btn ghost" id="btn-again">Refaire l'étude de cas</button>
+  </div>
+</section>
+
+</div>
+
+<footer class="ftr">
+  TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A
+</footer>
+
+<script>
+/* =========================================================================
+   ÉTUDE DE CAS TNS — Séquences 1 & 2 — TMK Performances
+   Paramètres lus en direct dans Supabase (table parametres_tns),
+   avec repli sur les valeurs de référence en cas d'indisponibilité.
+   ========================================================================= */
+
+var SB_BASE = "https://ibkvyjlglwufxvzxnysa.supabase.co/rest/v1/parametres_tns";
+var SB_KEY  = "sb_publishable_xUfZHSOHf4TnBRRyzU_qJA_TcXIMSKX";
+
+/* --- Valeurs de référence (repli) --- */
+var P = {
+  pass: 48060, pass_n1: 47100,
+  abat: 26, abat_min: 1.76, abat_max: 130,
+  mal: 8.50, mal_sup3: 6.50, ij: 0.50, af: 3.10,
+  rb1: 17.87, rb2: 0.72, rc1: 8.10, rc2: 9.10, idc: 1.30,
+  csg: 9.20, crds: 0.50, ret_min: 5409, cfp_art: 139, cfp_com: 120
+};
+
+/* Correspondance clé Supabase -> paramètre (plusieurs libellés possibles) */
+var KEYMAP = {
+  pass:["tns_pass"], pass_n1:["tns_pass_n1"],
+  mal:["tns_maladie1_taux_max"], mal_sup3:["tns_maladie1_taux_sup3"],
+  af:["tns_allocfam_taux_max"], csg:["tns_csg_taux"], crds:["tns_crds_taux"],
+  ret_min:["tns_retraite_min_assiette"], cfp_art:["tns_cfp_artisan"], cfp_com:["tns_cfp_commercant"],
+  ij:["tns_maladie2_taux","tns_ij_taux","tns_ij_maladie_taux","tns_indemnites_journalieres_taux"],
+  rb1:["tns_retraite_base_t1_taux","tns_retraite_base_taux_t1","tns_retraite_base_taux"],
+  rb2:["tns_retraite_base_t2_taux","tns_retraite_base_taux_t2","tns_retraite_base_taux_sup"],
+  rc1:["tns_retraite_comp_t1_taux","tns_retraite_comp_taux_t1","tns_retraite_comp_taux"],
+  rc2:["tns_retraite_comp_t2_taux","tns_retraite_comp_taux_t2"],
+  idc:["tns_invalidite_deces_taux","tns_invdeces_taux","tns_invalidite_taux","tns_id_taux"]
+};
+
+function chargerParametres(cb){
+  var url = SB_BASE + "?select=cle,valeur&apikey=" + encodeURIComponent(SB_KEY);
+  var done = false;
+  var timer = setTimeout(function(){ if(!done){ done = true; cb(); } }, 4000);
+  try{
+    fetch(url).then(function(r){ return r.ok ? r.json() : null; }).then(function(rows){
+      if(rows && rows.length){
+        var base = {};
+        rows.forEach(function(r){ base[r.cle] = parseFloat(String(r.valeur).replace(",", ".")); });
+        Object.keys(KEYMAP).forEach(function(p){
+          for(var i=0;i<KEYMAP[p].length;i++){
+            var v = base[KEYMAP[p][i]];
+            if(typeof v === "number" && !isNaN(v)){ P[p] = v; break; }
+          }
+        });
+      }
+      if(!done){ done = true; clearTimeout(timer); cb(); }
+    }).catch(function(){ if(!done){ done = true; clearTimeout(timer); cb(); } });
+  }catch(e){ if(!done){ done = true; clearTimeout(timer); cb(); } }
+}
+
+/* ---------------------- utilitaires ---------------------- */
+function r2(x){ return Math.round((x + 1e-9) * 100) / 100; }
+function eur(x){ return r2(x).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}) + " €"; }
+function eur0(x){ return Math.round(x).toLocaleString("fr-FR") + " €"; }
+function pc(x){ return String(x).replace(".", ",") + " %"; }
+function nb(x){ return r2(x).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+/* ---------------------- moteur de calcul ---------------------- */
+function assiette(revenu){
+  var ab = revenu * P.abat / 100;
+  var mini = P.abat_min / 100 * P.pass;
+  var maxi = P.abat_max / 100 * P.pass;
+  if(ab < mini) ab = mini;
+  if(ab > maxi) ab = maxi;
+  if(ab > revenu) ab = revenu;
+  return { abattement: r2(ab), assiette: r2(revenu - ab) };
+}
+function cotisations(revenu, cfp){
+  var a = assiette(revenu).assiette;
+  var t1 = Math.min(a, P.pass), t2 = Math.max(a - P.pass, 0);
+  var d = {};
+  d.assiette = a;
+  d.maladie  = a > 1.10 * P.pass ? r2(a * P.mal / 100) : 0;
+  d.ij       = r2(Math.min(a, 5 * P.pass) * P.ij / 100);
+  d.af       = a > 1.40 * P.pass ? r2(a * P.af / 100) : 0;
+  d.rbase    = r2(Math.max(a, P.ret_min) > P.pass
+                  ? P.pass * P.rb1 / 100 + t2 * P.rb2 / 100
+                  : Math.max(a, P.ret_min) * P.rb1 / 100);
+  d.rcomp    = r2(t1 * P.rc1 / 100 + Math.min(t2, 3 * P.pass) * P.rc2 / 100);
+  d.iddeces  = r2(t1 * P.idc / 100);
+  d.csgcrds  = r2(a * (P.csg + P.crds) / 100);
+  d.cfp      = cfp;
+  d.total    = r2(d.maladie + d.ij + d.af + d.rbase + d.rcomp + d.iddeces + d.csgcrds + d.cfp);
+  d.taux     = r2(d.total / revenu * 100);
+  return d;
+}
+
+/* ---------------------- barème affiché ---------------------- */
+function renderBareme(){
+  var m = P.csg + P.crds;
+  var h = ''
+  + '<table><tr><th style="width:38%">Paramètre</th><th>Valeur / règle</th></tr>'
+  + '<tr><td>Plafond annuel de la Sécurité sociale (PASS)</td><td><strong>' + eur0(P.pass)
+  + '</strong> (PASS N-1 : ' + eur0(P.pass_n1) + ')</td></tr>'
+  + '<tr><td>Abattement d\'assiette</td><td><strong>' + pc(P.abat) + '</strong> du revenu professionnel, '
+  + 'sans pouvoir être inférieur à ' + pc(P.abat_min) + ' du PASS (' + eur(P.abat_min/100*P.pass)
+  + ') ni supérieur à ' + pc(P.abat_max) + ' du PASS</td></tr>'
+  + '<tr><td>Maladie-maternité</td><td>taux progressif de 0 % à <strong>' + pc(P.mal) + '</strong> ; '
+  + 'taux nul en dessous de 40 % du PASS (' + eur0(0.4*P.pass) + ') ; taux maximum atteint au-delà de '
+  + '110 % du PASS (' + eur0(1.1*P.pass) + ') ; ' + pc(P.mal_sup3) + ' sur la fraction supérieure à 3 PASS</td></tr>'
+  + '<tr><td>Indemnités journalières</td><td><strong>' + pc(P.ij) + '</strong> dans la limite de 5 PASS ('
+  + eur0(5*P.pass) + ')</td></tr>'
+  + '<tr><td>Allocations familiales</td><td>0 % jusqu\'à 110 % du PASS, progressif de 110 % à 140 % du PASS, '
+  + '<strong>' + pc(P.af) + '</strong> au-delà de 140 % du PASS (' + eur0(1.4*P.pass) + ')</td></tr>'
+  + '<tr><td>Retraite de base</td><td><strong>' + pc(P.rb1) + '</strong> sur la fraction ≤ 1 PASS, puis '
+  + '<strong>' + pc(P.rb2) + '</strong> sur la fraction au-delà — assiette minimale <strong>'
+  + eur0(P.ret_min) + '</strong></td></tr>'
+  + '<tr><td>Retraite complémentaire</td><td><strong>' + pc(P.rc1) + '</strong> sur la fraction ≤ 1 PASS, '
+  + '<strong>' + pc(P.rc2) + '</strong> sur la fraction comprise entre 1 et 4 PASS, plus rien au-delà de 4 PASS ('
+  + eur0(4*P.pass) + ')</td></tr>'
+  + '<tr><td>Invalidité-décès</td><td><strong>' + pc(P.idc) + '</strong> sur la fraction ≤ 1 PASS</td></tr>'
+  + '<tr><td>CSG-CRDS</td><td>' + pc(P.csg) + ' + ' + pc(P.crds) + ' = <strong>' + pc(r2(m))
+  + '</strong> (appliqué ici, par simplification pédagogique, sur l\'assiette après abattement)</td></tr>'
+  + '<tr><td>Formation professionnelle (CFP)</td><td>forfait annuel : artisan <strong>' + eur0(P.cfp_art)
+  + '</strong> · commerçant et libéral non réglementé <strong>' + eur0(P.cfp_com) + '</strong></td></tr>'
+  + '</table>'
+  + '<p class="src">Paramètres de l\'année en cours, actualisés depuis la base de données pédagogique. '
+  + 'Calculs simplifiés à visée pédagogique (hors ACRE, hors caisses des professions libérales réglementées).</p>';
+  document.getElementById("bareme-body").innerHTML = h;
+}
+
+/* ---------------------- contenu de l'étude de cas ---------------------- */
+var REV3 = 98000, REV1 = 3200;
+var ETAPES = [];
+
+function buildEtapes(){
+  var A3 = assiette(REV3), C3 = cotisations(REV3, P.cfp_art);
+  var A1 = assiette(REV1), C1 = cotisations(REV1, P.cfp_art);
+  var t2 = r2(A3.assiette - P.pass);
+
+  ETAPES = [
+
+  /* ================= ÉTAPE 1 ================= */
+  {
+    titre: "Qui relève de quoi ?",
+    intro: "<p>Avant toute chose, remettez chaque interlocuteur dans son régime. "
+         + "Une erreur de statut à ce stade fausse tout le reste du dossier.</p>",
+    questions: [
+      { type:"choice",
+        ask:"1.1 — Camille Berthaut, ébéniste en entreprise individuelle, sans salarié. Quel est son statut ?",
+        options:[
+          "Travailleuse non salariée, <strong>artisane</strong>, rattachée à la Sécurité sociale des indépendants.",
+          "Travailleuse non salariée, <strong>commerçante</strong>, car elle vend du mobilier à ses clients.",
+          "Salariée du régime général : elle est seule dans son entreprise, donc elle est sa propre salariée.",
+          "Assimilée salariée, comme un dirigeant de société."
+        ],
+        correct:0,
+        expl:"Camille <strong>fabrique et transforme</strong> : c'est une activité artisanale, exercée en nom propre "
+           + "et sans salarié. Elle est donc artisane, travailleuse non salariée, rattachée à la Sécurité sociale "
+           + "des indépendants. Attention au piège : le fait de vendre le meuble qu'on a fabriqué ne rend pas "
+           + "commerçant — le commerçant achète pour revendre en l'état.",
+        ref:"Séquence 1 — Les statuts des TNS" },
+
+      { type:"choice",
+        ask:"1.2 — Nadia Ferrand, gérante minoritaire de SARL, rémunérée au titre de son mandat. A-t-elle raison de dire « on cotise pareil » ?",
+        options:[
+          "Oui : tout mandataire social est un travailleur non salarié.",
+          "Oui, mais seulement pour la retraite ; le reste relève du régime général.",
+          "Non : gérante <strong>minoritaire</strong>, elle est <strong>assimilée salariée</strong> et relève du régime général.",
+          "Non : elle relève de la Sécurité sociale des indépendants, mais avec des taux réduits."
+        ],
+        correct:2,
+        expl:"C'est le niveau de détention qui commande. Le gérant <strong>minoritaire ou égalitaire</strong> de SARL "
+           + "est assimilé salarié : bulletin de paie, cotisations du régime général, protection sociale d'un "
+           + "salarié — à l'exception notable de l'assurance chômage, à laquelle il ne cotise pas au titre de son mandat.",
+        ref:"Séquence 1 — TNS ou assimilé salarié" },
+
+      { type:"choice",
+        ask:"1.3 — Marc Delvigne, gérant majoritaire d'une SARL d'achat-revente. Quel est son rattachement ?",
+        options:[
+          "Assimilé salarié, puisqu'il dirige une société.",
+          "Travailleur non salarié rattaché à la Sécurité sociale des indépendants, avec le statut d'artisan.",
+          "Aucun régime : une société n'a pas de dirigeant cotisant.",
+          "Travailleur non salarié rattaché à la Sécurité sociale des indépendants, avec le statut de commerçant."
+        ],
+        correct:3,
+        expl:"Le gérant <strong>majoritaire</strong> de SARL est un travailleur non salarié, quelle que soit la forme "
+           + "sociale de l'entreprise : c'est le pouvoir de contrôle qui prime sur l'existence de la société. "
+           + "Son activité étant l'achat pour revente en l'état, il relève du statut de commerçant.",
+        ref:"Séquence 1 — Le gérant de société" },
+
+      { type:"choice",
+        ask:"1.4 — Léa Ottavi, expert-comptable libérale : « moi aussi je suis TNS, donc je suis à la SSI comme vous ». Que répondez-vous ?",
+        options:[
+          "Elle a raison sur toute la ligne : tous les indépendants sont à la SSI.",
+          "Elle est bien travailleuse non salariée, mais sa <strong>retraite</strong> relève d'une caisse spécifique des professions libérales réglementées, et non de la SSI.",
+          "Elle a tort : les professions libérales sont assimilées salariées.",
+          "Elle a tort : les professions libérales ne cotisent qu'à la CSG-CRDS."
+        ],
+        correct:1,
+        expl:"Distinction essentielle entre libéral <strong>réglementé</strong> et <strong>non réglementé</strong>. "
+           + "Le libéral non réglementé (consultant, coach…) relève entièrement de la Sécurité sociale des "
+           + "indépendants. Le libéral réglementé — expert-comptable, avocat, médecin, architecte… — cotise pour "
+           + "sa retraite auprès de la caisse de son ordre professionnel. Les barèmes et les prestations n'ont rien à voir.",
+        ref:"Séquence 1 — Les quatre statuts" },
+
+      { type:"choice",
+        ask:"1.5 — Camille exerce en nom propre et possède sa résidence principale. Elle s'inquiète : « en cas d'impayé, on peut tout me prendre ? »",
+        options:[
+          "Oui : en entreprise individuelle, patrimoine personnel et professionnel sont confondus, tout est saisissable.",
+          "Non, mais uniquement si elle a fait une déclaration d'insaisissabilité chez le notaire.",
+          "Oui, sauf si elle crée une société — c'est la seule protection possible.",
+          "Non : depuis la loi du 14 février 2022, la séparation des patrimoines est de plein droit — les créanciers professionnels n'atteignent en principe que le patrimoine professionnel."
+        ],
+        correct:3,
+        expl:"C'est le point que beaucoup de conseillers continuent d'énoncer à l'ancienne. Depuis la loi du "
+           + "14 février 2022, entrée en vigueur le 15 mai 2022, l'entrepreneur individuel bénéficie d'une "
+           + "<strong>séparation de plein droit</strong> de ses patrimoines : plus besoin de déclaration "
+           + "d'insaisissabilité. Le patrimoine personnel est protégé, sauf renonciation expresse ou sûreté "
+           + "consentie (une caution personnelle demandée par la banque, typiquement).",
+        ref:"Séquence 1 — Le patrimoine de l'entrepreneur individuel" },
+
+      { type:"multi",
+        ask:"1.6 — Vous comparez pour Camille le statut de TNS et celui d'assimilé salarié. Quelles affirmations sont exactes ?",
+        options:[
+          "Le TNS ne cotise pas à l'assurance chômage et n'ouvre donc pas de droits à ce titre.",
+          "Le TNS ne cotise ni à la retraite de base ni à la retraite complémentaire.",
+          "Le TNS n'a ni contrat de travail ni bulletin de paie : il n'y a pas de lien de subordination.",
+          "À revenu identique, le coût global des cotisations est plus faible pour le TNS que pour l'assimilé salarié."
+        ],
+        correct:[0,2,3],
+        expl:"Trois affirmations sont exactes et forment l'arbitrage central du statut : <strong>on cotise moins, "
+           + "on est moins couvert</strong>. L'intrus est la deuxième : le TNS cotise bien à une retraite de base "
+           + "<em>et</em> à une retraite complémentaire obligatoire — ce sont même ses deux postes de cotisations "
+           + "les plus lourds, comme vous allez le vérifier.",
+        ref:"Séquence 1 — TNS / assimilé salarié" }
+    ]
+  },
+
+  /* ================= ÉTAPE 2 ================= */
+  {
+    titre: "De quoi Camille est-elle redevable ?",
+    intro: "<p>Camille a reçu son échéancier Urssaf et n'y comprend rien : « il y a des lignes que je n'ai "
+         + "jamais demandées ». Clarifiez la nature de chaque prélèvement avant de sortir la calculette.</p>",
+    questions: [
+      { type:"multi",
+        ask:"2.1 — Parmi ces prélèvements, lesquels Camille verse-t-elle effectivement au titre de son activité ?",
+        options:[
+          "L'assurance chômage.",
+          "La CSG et la CRDS.",
+          "La contribution à la formation professionnelle.",
+          "La cotisation invalidité-décès."
+        ],
+        correct:[1,2,3],
+        expl:"L'assurance chômage est le grand absent du statut de TNS : Camille ne cotise pas, et n'a donc pas "
+           + "droit à l'allocation chômage si son activité s'arrête. En revanche elle acquitte bien la CSG-CRDS, "
+           + "la contribution à la formation professionnelle et la cotisation invalidité-décès.",
+        ref:"Séquence 2 — Les cotisations de la SSI" },
+
+      { type:"choice",
+        ask:"2.2 — Camille : « la CSG-CRDS, c'est bien ce qui me paie mes indemnités journalières ? »",
+        options:[
+          "Oui, c'est la cotisation qui finance ses arrêts de travail.",
+          "Non : la CSG-CRDS est un prélèvement de solidarité qui <strong>n'ouvre aucun droit personnel</strong> ; les indemnités journalières sont financées par une cotisation dédiée.",
+          "Non : la CSG-CRDS finance uniquement sa retraite complémentaire.",
+          "Non : la CSG-CRDS n'est due que par les salariés."
+        ],
+        correct:1,
+        expl:"Point de vocabulaire déterminant en rendez-vous : une <strong>cotisation</strong> ouvre des droits, "
+           + "une <strong>contribution</strong> comme la CSG-CRDS finance la protection sociale sans contrepartie "
+           + "individuelle. Et elle n'est pas neutre : c'est l'une des lignes les plus lourdes de l'échéancier, "
+           + "comme le calcul le montrera. Les indemnités journalières sont financées par leur propre cotisation.",
+        ref:"Séquence 2 — CSG-CRDS" },
+
+      { type:"choice",
+        ask:"2.3 — La contribution à la formation professionnelle (CFP) :",
+        options:[
+          "est un forfait annuel calculé sur le PASS, dont le montant diffère selon que l'on est artisan ou commerçant, et qui ouvre droit à un financement de formation.",
+          "est un pourcentage du revenu, donc nulle si le revenu est nul.",
+          "est facultative pour les TNS.",
+          "est la même contribution que la CSG-CRDS, sous un autre nom."
+        ],
+        correct:0,
+        expl:"C'est un <strong>forfait</strong> assis sur le PASS, dû quel que soit le niveau de revenu — y compris "
+           + "un revenu nul. Le montant diffère selon le statut, et c'est lui qui ouvre à Camille le droit à une "
+           + "prise en charge de ses formations par son fonds d'assurance formation. Un argument commercial utile "
+           + "à connaître : le TNS paie déjà pour sa formation, autant qu'il l'utilise.",
+        ref:"Séquence 2 — La CFP" },
+
+      { type:"choice",
+        ask:"2.4 — Marc Delvigne affirme : « je ne me verse rien cette année, donc je ne paie aucune cotisation ». A-t-il raison ?",
+        options:[
+          "Oui : sans revenu, aucune cotisation n'est due.",
+          "Oui, sauf la CSG-CRDS qui reste due sur le chiffre d'affaires.",
+          "Non : la retraite de base reste calculée sur une <strong>assiette minimale</strong>, et la contribution à la formation professionnelle reste due en totalité.",
+          "Non : toutes les cotisations sont recalculées au taux plein sur le PASS."
+        ],
+        correct:2,
+        expl:"C'est l'un des malentendus les plus fréquents. Certaines cotisations tombent effectivement à zéro "
+           + "quand le revenu est très faible (maladie, allocations familiales), mais la <strong>retraite de base "
+           + "conserve une assiette minimale</strong> — précisément pour permettre de valider des trimestres — et "
+           + "la CFP est un forfait. Un TNS sans revenu reçoit malgré tout un appel de cotisations.",
+        ref:"Séquence 2 — Les cotisations minimales" },
+
+      { type:"choice",
+        ask:"2.5 — Dans quel ordre enchaînez-vous les opérations pour chiffrer les cotisations de Camille ?",
+        options:[
+          "Chiffre d'affaires → taux global unique → total.",
+          "Revenu professionnel → application des taux par branche → abattement de 26 % sur le total obtenu.",
+          "Revenu professionnel → abattement de 26 % (dans ses bornes) → assiette → taux de chaque branche, tranche par tranche → total.",
+          "Bénéfice après impôt → taux de chaque branche → total."
+        ],
+        correct:2,
+        expl:"L'abattement s'applique <strong>en amont</strong>, sur le revenu professionnel, pour déterminer "
+           + "l'assiette ; il ne s'applique jamais au montant de cotisations obtenu. Ensuite seulement, chaque "
+           + "branche applique son taux à sa propre assiette, qui peut être plafonnée à 1, 4 ou 5 PASS selon la branche. "
+           + "Et l'on part du <strong>revenu professionnel</strong>, pas du chiffre d'affaires ni du bénéfice après impôt.",
+        ref:"Séquence 2 — Méthode de calcul" }
+    ]
+  },
+
+  /* ================= ÉTAPE 3 ================= */
+  {
+    titre: "L'assiette et le PASS",
+    intro: "<p>Vous passez au chiffrage. Camille a dégagé un revenu professionnel de <strong>" + eur0(REV3)
+         + "</strong> en année 3. Elle vous tend aussi sa première année, à <strong>" + eur0(REV1)
+         + "</strong>, « pour comparer ».</p>",
+    questions: [
+      { type:"num",
+        ask:"3.1 — Quelle est l'assiette de cotisations de Camille pour l'année 3 (revenu professionnel de " + eur0(REV3) + ") ?",
+        hint:"Appliquez l'abattement, puis vérifiez qu'il reste dans ses bornes.",
+        unit:"€", val:A3.assiette, tol:2,
+        expl:"Abattement de " + pc(P.abat) + " : " + eur0(REV3) + " × " + pc(P.abat) + " = " + eur(A3.abattement)
+           + ". Ce montant est bien compris entre le plancher (" + eur(P.abat_min/100*P.pass) + ") et le plafond ("
+           + eur(P.abat_max/100*P.pass) + "), il s'applique donc tel quel. Assiette = " + eur0(REV3) + " − "
+           + eur(A3.abattement) + " = <strong>" + eur(A3.assiette) + "</strong>.",
+        ref:"Séquence 2 — L'assiette abattue" },
+
+      { type:"num",
+        ask:"3.2 — Et quelle était son assiette la première année, avec un revenu professionnel de " + eur0(REV1) + " ?",
+        hint:"Attention : l'abattement obéit à des bornes.",
+        unit:"€", val:A1.assiette, tol:2,
+        expl:"Le piège est ici. " + eur0(REV1) + " × " + pc(P.abat) + " = " + eur(REV1 * P.abat / 100)
+           + ", ce qui est <strong>inférieur au plancher</strong> de " + pc(P.abat_min) + " du PASS, soit "
+           + eur(P.abat_min/100*P.pass) + ". C'est donc le plancher qui s'applique : assiette = " + eur0(REV1)
+           + " − " + eur(A1.abattement) + " = <strong>" + eur(A1.assiette) + "</strong>. Autrement dit, sur les "
+           + "petits revenus, l'abattement réel dépasse largement " + pc(P.abat) + ".",
+        ref:"Séquence 2 — Bornes de l'abattement" },
+
+      { type:"multi",
+        ask:"3.3 — À quoi servent les multiples du PASS dans le calcul des cotisations de Camille ?",
+        options:[
+          "1 PASS délimite la première tranche de la retraite de base et de la retraite complémentaire.",
+          "4 PASS constituent le plafond au-delà duquel la retraite complémentaire cesse d'être appelée.",
+          "Le PASS constitue le revenu minimum en dessous duquel un TNS ne cotise pas.",
+          "5 PASS constituent le plafond de l'assiette de la cotisation indemnités journalières."
+        ],
+        correct:[0,1,3],
+        expl:"Le PASS n'est pas un seuil d'entrée dans le système : c'est une <strong>unité de mesure</strong>. "
+           + "Il découpe les tranches (1 PASS), plafonne certaines branches (4 PASS pour la retraite "
+           + "complémentaire, 5 PASS pour les indemnités journalières) et sert de base à des forfaits et à des "
+           + "minimums. Il est revalorisé chaque année, ce qui déplace mécaniquement tous ces repères.",
+        ref:"Séquence 2 — Le PASS" },
+
+      { type:"num",
+        ask:"3.4 — Au-delà de quelle assiette la cotisation de retraite complémentaire cesse-t-elle d'augmenter ?",
+        hint:"Exprimez le montant en euros.",
+        unit:"€", val:4 * P.pass, tol:2,
+        expl:"La retraite complémentaire est appelée sur deux tranches, puis s'arrête : au-delà de <strong>4 PASS</strong>, "
+           + "soit " + eur0(4*P.pass) + ", plus aucune cotisation complémentaire n'est due — et plus aucun point "
+           + "n'est acquis. C'est un repère à connaître pour les hauts revenus, chez qui l'écart de couverture se creuse.",
+        ref:"Séquence 2 — Retraite complémentaire" }
+    ]
+  },
+
+  /* ================= ÉTAPE 4 ================= */
+  {
+    titre: "Le chiffrage, branche par branche (année 3)",
+    intro: "<p>Vous travaillez maintenant sur l'année 3 : revenu professionnel <strong>" + eur0(REV3)
+         + "</strong>, assiette <strong>" + eur(A3.assiette) + "</strong>. Camille est artisane.</p>"
+         + "<p class=\"lead\">Repères utiles : 1 PASS = " + eur0(P.pass) + " · la fraction d'assiette au-delà "
+         + "d'1 PASS s'élève à " + eur(t2) + " · l'assiette dépasse 140 % du PASS (" + eur0(1.4*P.pass) + ").</p>",
+    questions: [
+      { type:"num", ask:"4.1 — Cotisation maladie-maternité.", unit:"€", val:C3.maladie, tol:2,
+        expl:"L'assiette (" + eur(A3.assiette) + ") dépasse 110 % du PASS : le taux maximum s'applique sur la "
+           + "totalité de l'assiette. " + eur(A3.assiette) + " × " + pc(P.mal) + " = <strong>" + eur(C3.maladie)
+           + "</strong>. (Elle reste sous 3 PASS, le taux réduit sur la fraction supérieure ne joue donc pas.)",
+        ref:"Séquence 2 — Maladie-maternité" },
+
+      { type:"num", ask:"4.2 — Cotisation indemnités journalières.", unit:"€", val:C3.ij, tol:2,
+        expl:eur(A3.assiette) + " × " + pc(P.ij) + " = <strong>" + eur(C3.ij) + "</strong>. L'assiette est très "
+           + "loin du plafond de 5 PASS (" + eur0(5*P.pass) + "), qui ne joue donc pas. Retenez le rapport : "
+           + "c'est la plus petite ligne de l'échéancier, pour la garantie que les indépendants réclament le plus souvent.",
+        ref:"Séquence 2 — Indemnités journalières" },
+
+      { type:"num", ask:"4.3 — Cotisation d'allocations familiales.", unit:"€", val:C3.af, tol:2,
+        expl:"L'assiette dépasse 140 % du PASS (" + eur0(1.4*P.pass) + ") : le taux plein s'applique. "
+           + eur(A3.assiette) + " × " + pc(P.af) + " = <strong>" + eur(C3.af) + "</strong>. En dessous de 110 % du "
+           + "PASS, cette cotisation aurait été nulle, et progressive entre les deux seuils.",
+        ref:"Séquence 2 — Allocations familiales" },
+
+      { type:"num", ask:"4.4 — Cotisation de retraite de base (les deux tranches).", unit:"€", val:C3.rbase, tol:2,
+        expl:"Tranche 1 : " + eur0(P.pass) + " × " + pc(P.rb1) + " = " + eur(P.pass * P.rb1 / 100)
+           + ". Tranche 2 : " + eur(t2) + " × " + pc(P.rb2) + " = " + eur(t2 * P.rb2 / 100)
+           + ". Total <strong>" + eur(C3.rbase) + "</strong>. Notez l'effondrement du taux au-delà du PASS : "
+           + "au-delà d'1 PASS, on ne cotise presque plus… et on n'acquiert presque plus de droits.",
+        ref:"Séquence 2 — Retraite de base" },
+
+      { type:"num", ask:"4.5 — Cotisation de retraite complémentaire (les deux tranches).", unit:"€", val:C3.rcomp, tol:2,
+        expl:"Tranche 1 : " + eur0(P.pass) + " × " + pc(P.rc1) + " = " + eur(P.pass * P.rc1 / 100)
+           + ". Tranche 2 : " + eur(t2) + " × " + pc(P.rc2) + " = " + eur(t2 * P.rc2 / 100)
+           + ". Total <strong>" + eur(C3.rcomp) + "</strong>. C'est la seule branche dont le taux <em>augmente</em> "
+           + "sur la seconde tranche.",
+        ref:"Séquence 2 — Retraite complémentaire" },
+
+      { type:"num", ask:"4.6 — Cotisation invalidité-décès.", unit:"€", val:C3.iddeces, tol:2,
+        expl:"Cette cotisation est plafonnée à 1 PASS : " + eur0(P.pass) + " × " + pc(P.idc) + " = <strong>"
+           + eur(C3.iddeces) + "</strong>. Conséquence directe à retenir pour le conseil : la couverture "
+           + "invalidité-décès du régime obligatoire est, elle aussi, plafonnée.",
+        ref:"Séquence 2 — Invalidité-décès" },
+
+      { type:"num", ask:"4.7 — CSG-CRDS.", unit:"€", val:C3.csgcrds, tol:2,
+        expl:eur(A3.assiette) + " × " + pc(r2(P.csg + P.crds)) + " = <strong>" + eur(C3.csgcrds) + "</strong>. "
+           + "Regardez le montant : c'est la <strong>deuxième ligne la plus lourde</strong> de l'échéancier, "
+           + "et c'est la seule qui n'ouvre <em>aucun</em> droit à Camille.",
+        ref:"Séquence 2 — CSG-CRDS" },
+
+      { type:"num", ask:"4.8 — Total des cotisations et contributions de l'année 3 (contribution à la formation professionnelle comprise).", unit:"€", val:C3.total, tol:3,
+        expl:"En ajoutant la CFP de l'artisan (" + eur0(P.cfp_art) + ") aux sept lignes précédentes : <strong>"
+           + eur(C3.total) + "</strong>.",
+        ref:"Séquence 2 — Synthèse" },
+
+      { type:"num", ask:"4.9 — Quel est le taux global effectif de prélèvement, rapporté au revenu professionnel de " + eur0(REV3) + " ?", unit:"%", val:C3.taux, tol:0.3,
+        expl:eur(C3.total) + " ÷ " + eur0(REV3) + " = <strong>" + pc(C3.taux) + "</strong>. Il reste donc à "
+           + "Camille " + eur(REV3 - C3.total) + " avant impôt sur le revenu. C'est le chiffre à donner en "
+           + "rendez-vous : aucun des taux du barème, pris isolément, ne dit cela.",
+        ref:"Séquence 2 — Taux global effectif" }
+    ]
+  },
+
+  /* ================= ÉTAPE 5 ================= */
+  {
+    titre: "L'année de démarrage — l'effet des minimums",
+    intro: "<p>Retour sur la première année de Camille : revenu professionnel <strong>" + eur0(REV1)
+         + "</strong>, assiette <strong>" + eur(A1.assiette) + "</strong> (calculée à l'étape 3). "
+         + "Elle est persuadée d'avoir « quasiment rien payé ».</p>",
+    questions: [
+      { type:"num",
+        ask:"5.1 — Quel montant de cotisation de retraite de base lui a-t-on réclamé la première année ?",
+        hint:"Vérifiez l'assiette réellement retenue avant d'appliquer le taux.",
+        unit:"€", val:C1.rbase, tol:2,
+        expl:"Le calcul direct donnerait " + eur(A1.assiette) + " × " + pc(P.rb1) + " = "
+           + eur(A1.assiette * P.rb1 / 100) + ". Mais l'assiette réelle est inférieure à l'<strong>assiette "
+           + "minimale</strong> de " + eur0(P.ret_min) + " : c'est celle-ci qui est retenue. "
+           + eur0(P.ret_min) + " × " + pc(P.rb1) + " = <strong>" + eur(C1.rbase) + "</strong>.",
+        ref:"Séquence 2 — Cotisation minimale de retraite" },
+
+      { type:"choice",
+        ask:"5.2 — Pourquoi ce minimum existe-t-il ? Que répondez-vous à Camille, qui le trouve injuste ?",
+        options:[
+          "C'est une pénalité destinée à décourager les activités faiblement rentables.",
+          "C'est ce qui lui permet de <strong>valider des trimestres de retraite</strong> malgré un revenu très faible : sans assiette minimale, une année à faible revenu ne compterait presque pas.",
+          "C'est une avance de trésorerie, remboursée l'année suivante après régularisation.",
+          "C'est une erreur fréquente de l'Urssaf, qu'il faut contester."
+        ],
+        correct:1,
+        expl:"L'assiette minimale de retraite est adossée à un nombre d'heures de SMIC, précisément parce que la "
+           + "validation d'un trimestre dépend d'un montant de revenu cotisé. Sans elle, une année de démarrage "
+           + "difficile serait une année quasiment perdue pour la retraite. C'est donc une protection, même si "
+           + "elle est vécue comme une charge — un argument à savoir tenir en rendez-vous.",
+        ref:"Séquence 2 — Cotisations minimales" },
+
+      { type:"num",
+        ask:"5.3 — Quel montant total a-t-elle acquitté au titre de la maladie-maternité et des allocations familiales cette première année ?",
+        unit:"€", val:0, tol:0.5,
+        expl:"<strong>0 €</strong>. L'assiette est inférieure à 40 % du PASS (" + eur0(0.4*P.pass)
+           + ") : le taux de maladie-maternité est nul, et la cotisation d'allocations familiales ne se déclenche "
+           + "qu'au-delà de 110 % du PASS. Ces deux branches sont progressives — c'est le mécanisme "
+           + "qui protège réellement les revenus modestes.",
+        ref:"Séquence 2 — Taux progressifs" },
+
+      { type:"num",
+        ask:"5.4 — Total des cotisations et contributions de la première année (toutes branches, CFP comprise).",
+        hint:"Reprenez chaque branche avec l'assiette de l'année 1, sans oublier le minimum de retraite et le forfait CFP.",
+        unit:"€", val:C1.total, tol:3,
+        expl:"Retraite de base " + eur(C1.rbase) + " + retraite complémentaire " + eur(C1.rcomp)
+           + " + invalidité-décès " + eur(C1.iddeces) + " + indemnités journalières " + eur(C1.ij)
+           + " + CSG-CRDS " + eur(C1.csgcrds) + " + CFP " + eur0(P.cfp_art) + " = <strong>" + eur(C1.total)
+           + "</strong>, maladie et allocations familiales étant nulles.",
+        ref:"Séquence 2 — Synthèse" },
+
+      { type:"num",
+        ask:"5.5 — Quel est le taux global effectif de la première année, rapporté au revenu professionnel de " + eur0(REV1) + " ?",
+        unit:"%", val:C1.taux, tol:0.5,
+        expl:eur(C1.total) + " ÷ " + eur0(REV1) + " = <strong>" + pc(C1.taux) + "</strong> — contre "
+           + pc(C3.taux) + " en année 3, avec exactement les mêmes taux. Voilà pourquoi un TNS en démarrage a "
+           + "le sentiment d'être écrasé : ce sont les <strong>montants forfaitaires et les minimums</strong> qui "
+           + "font exploser le taux effectif quand le revenu est faible.",
+        ref:"Séquence 2 — Effet des minimums" }
+    ]
+  },
+
+  /* ================= ÉTAPE 6 ================= */
+  {
+    titre: "Le rendez-vous — ce que vous dites à Camille",
+    intro: "<p>Dernière étape : la restitution. Ces trois questions ne sont pas notées automatiquement — "
+         + "votre rédaction est reproduite dans le bilan PDF et sera lue par votre formateur. "
+         + "Rédigez comme vous parleriez à la cliente.</p>",
+    questions: [
+      { type:"open", minlen:180,
+        ask:"6.1 — Camille : « Les taux n'ont pas bougé, alors pourquoi j'ai payé près de la moitié de mon revenu la première année, et un tiers cette année ? » Expliquez-lui.",
+        model:"Les taux sont effectivement les mêmes, mais tous les prélèvements ne sont pas proportionnels. "
+            + "Trois mécanismes se cumulent la première année : le forfait de formation professionnelle est dû en "
+            + "entier quel que soit le revenu ; la retraite de base est calculée sur une assiette minimale, "
+            + "supérieure au revenu réel ; et l'abattement, borné par un plancher, joue peu en valeur absolue. "
+            + "Rapportés à un revenu très faible, ces montants fixes pèsent énormément. À l'inverse, en année 3, "
+            + "les cotisations deviennent quasi proportionnelles, et certaines branches sont même plafonnées : "
+            + "le taux effectif se stabilise autour d'un tiers du revenu.",
+        points:["les cotisations forfaitaires (CFP) sont dues quel que soit le revenu",
+                "l'assiette minimale de retraite fait cotiser sur plus que le revenu réel",
+                "les branches progressives (maladie, allocations familiales) étaient nulles la première année",
+                "un montant fixe rapporté à un petit revenu donne un taux effectif élevé",
+                "en année 3, la logique redevient proportionnelle, avec des plafonnements par tranche"],
+        ref:"Séquences 1 & 2 — Synthèse" },
+
+      { type:"open", minlen:180,
+        ask:"6.2 — Nadia insiste : « avec ton statut tu cotises moins que moi, donc tu es gagnante ». Que répondez-vous, en tant que conseiller ?",
+        model:"Le constat de départ est exact : à revenu identique, le TNS supporte un coût social inférieur à "
+            + "celui d'un assimilé salarié. Mais la comparaison ne peut pas s'arrêter là, car la contrepartie est "
+            + "une couverture plus réduite : pas d'assurance chômage, indemnités journalières et invalidité-décès "
+            + "assises sur des assiettes plafonnées, retraite complémentaire qui s'arrête au-delà de 4 PASS. "
+            + "L'écart de cotisations n'est pas un gain, c'est un besoin de protection non financé, qu'il "
+            + "appartient au TNS de couvrir lui-même. La bonne question n'est donc pas « qui paie le moins » mais "
+            + "« quel est l'écart de couverture, et combien coûte-t-il à combler ».",
+        points:["oui, le coût social du TNS est plus faible à revenu égal",
+                "mais la couverture est proportionnellement plus réduite",
+                "absence de droits au chômage",
+                "prestations assises sur des assiettes plafonnées (1 PASS, 5 PASS)",
+                "l'écart doit être couvert par une protection complémentaire : c'est le besoin à identifier"],
+        ref:"Séquence 1 — TNS / assimilé salarié" },
+
+      { type:"open", minlen:180,
+        ask:"6.3 — Camille envisage de créer une SARL et d'en devenir gérante majoritaire. Cela change-t-il son régime et ses cotisations ? Justifiez.",
+        model:"Non, pas sur le principe : la gérante majoritaire de SARL reste travailleuse non salariée et "
+            + "relève de la Sécurité sociale des indépendants, avec les mêmes branches de cotisations et la même "
+            + "logique d'assiette. Ce qui change relève d'autres domaines : la fiscalité de l'entreprise, la "
+            + "possibilité de se rémunérer partiellement en dividendes — étant précisé qu'au-delà d'un certain "
+            + "seuil ces dividendes sont réintégrés dans l'assiette sociale du gérant majoritaire — et la "
+            + "structuration du patrimoine. En revanche, la protection du patrimoine personnel n'est plus un "
+            + "argument décisif, puisque l'entrepreneur individuel en bénéficie déjà de plein droit depuis 2022. "
+            + "Le seul changement de régime social serait un passage en gérance minoritaire, ou en présidence de "
+            + "SAS, qui la ferait basculer chez les assimilés salariés.",
+        points:["le gérant majoritaire de SARL reste TNS, rattaché à la SSI",
+                "les branches de cotisations et l'assiette restent les mêmes",
+                "ce qui change relève de la fiscalité et de la rémunération (dividendes, réintégration au-delà d'un seuil)",
+                "la protection du patrimoine n'est plus un argument décisif depuis la loi de 2022",
+                "seuls la gérance minoritaire ou la SAS feraient basculer en assimilé salarié"],
+        ref:"Séquence 1 — Les statuts" }
+    ]
+  }
+  ];
+}
+
+/* ---------------------- état ---------------------- */
+var stagiaire = { nom:"", prenom:"" };
+var etatEtapes = [];
+var SEUIL = 60;
+var pdfFait = false;
+
+function totalNotees(){
+  var n = 0;
+  ETAPES.forEach(function(e){ e.questions.forEach(function(q){ if(q.type !== "open") n++; }); });
+  return n;
+}
+
+/* ---------------------- rendu ---------------------- */
+function qId(i,j){ return "q_" + i + "_" + j; }
+
+function renderQuestion(i, j, q){
+  var id = qId(i,j), h = '<div class="q" id="wrap_' + id + '">';
+  h += '<div class="ask">' + q.ask + (q.type === "multi" ? '<span class="tagmulti">Plusieurs réponses</span>' : '') + '</div>';
+  if(q.hint) h += '<div class="hint">' + q.hint + '</div>';
+
+  if(q.type === "choice" || q.type === "multi"){
+    h += '<div class="opts">';
+    q.options.forEach(function(o, k){
+      h += '<label id="' + id + '_l' + k + '"><input type="' + (q.type === "multi" ? "checkbox" : "radio")
+         + '" name="' + id + '" value="' + k + '" data-q="' + i + '_' + j + '"><span>' + o + '</span></label>';
+    });
+    h += '</div>';
+  } else if(q.type === "num"){
+    h += '<div class="numwrap"><input type="text" inputmode="decimal" id="' + id
+       + '" data-q="' + i + '_' + j + '" placeholder="0,00" autocomplete="off"><span class="unit">'
+       + q.unit + '</span></div>';
+  } else {
+    h += '<textarea id="' + id + '" data-q="' + i + '_' + j
+       + '" placeholder="Rédigez votre réponse…"></textarea><div class="count" id="c_' + id + '">0 / '
+       + (q.minlen || 40) + ' caractères minimum</div>';
+  }
+  h += '<div class="corr hidden" id="corr_' + id + '"></div></div>';
+  return h;
+}
+
+function renderEtapes(){
+  var html = "";
+  ETAPES.forEach(function(e, i){
+    var notees = e.questions.filter(function(q){ return q.type !== "open"; }).length;
+    html += '<div class="etape' + (i > 0 ? ' locked' : '') + '" id="etape_' + i + '">'
+         + '<div class="etape-head"><div class="etape-num">' + (i + 1) + '</div>'
+         + '<h2>' + e.titre + '</h2>'
+         + '<span class="pts" id="pts_' + i + '">' + (notees ? notees + " point" + (notees > 1 ? "s" : "") : "non noté") + '</span></div>'
+         + '<div class="etape-body' + (i > 0 ? ' hidden' : '') + '" id="body_' + i + '">'
+         + e.intro;
+    e.questions.forEach(function(q, j){ html += renderQuestion(i, j, q); });
+    html += '</div>'
+         + '<div class="etape-actions' + (i > 0 ? ' hidden' : '') + '" id="act_' + i + '">'
+         + '<button class="btn" id="val_' + i + '" disabled>Valider l\'étape ' + (i + 1) + '</button>'
+         + '<span class="etape-score" id="sc_' + i + '"></span></div>'
+         + '</div>';
+    etatEtapes.push({ valide:false, score:0, sur:notees, detail:[] });
+  });
+  document.getElementById("etapes").innerHTML = html;
+  document.getElementById("nb-etapes").textContent = ETAPES.length;
+
+  ETAPES.forEach(function(e, i){
+    document.getElementById("val_" + i).addEventListener("click", function(){ validerEtape(i); });
+    e.questions.forEach(function(q, j){
+      var id = qId(i,j);
+      if(q.type === "choice" || q.type === "multi"){
+        var ins = document.querySelectorAll('input[name="' + id + '"]');
+        for(var k = 0; k < ins.length; k++) ins[k].addEventListener("change", function(){ majBouton(i); });
+      } else {
+        var el = document.getElementById(id);
+        el.addEventListener("input", function(){
+          if(q.type === "open"){
+            var n = el.value.trim().length, min = q.minlen || 40;
+            document.getElementById("c_" + id).textContent = n + " / " + min + " caractères minimum";
+          }
+          majBouton(i);
+        });
+      }
+    });
+  });
+  majProgression();
+}
+
+function reponseDonnee(i, j, q){
+  var id = qId(i,j);
+  if(q.type === "choice" || q.type === "multi"){
+    var sel = [], ins = document.querySelectorAll('input[name="' + id + '"]');
+    for(var k = 0; k < ins.length; k++) if(ins[k].checked) sel.push(k);
+    return sel;
+  }
+  return document.getElementById(id).value;
+}
+
+function complete(i, j, q){
+  var r = reponseDonnee(i, j, q);
+  if(q.type === "choice") return r.length === 1;
+  if(q.type === "multi")  return r.length >= 1;
+  if(q.type === "num")    return String(r).trim() !== "" && !isNaN(parseNum(r));
+  return String(r).trim().length >= (q.minlen || 40);
+}
+
+function parseNum(v){
+  var s = String(v).replace(/\s/g, "").replace(/€|%/g, "").replace(",", ".");
+  return parseFloat(s);
+}
+
+function majBouton(i){
+  var ok = ETAPES[i].questions.every(function(q, j){ return complete(i, j, q); });
+  document.getElementById("val_" + i).disabled = !ok || etatEtapes[i].valide;
+}
+
+function majProgression(){
+  var faites = etatEtapes.filter(function(e){ return e.valide; }).length;
+  document.getElementById("bar-prog").textContent = "Étape " + Math.min(faites + 1, ETAPES.length)
+    + " / " + ETAPES.length + " · " + faites + " validée" + (faites > 1 ? "s" : "");
+}
+
+/* ---------------------- validation d'une étape ---------------------- */
+function validerEtape(i){
+  var e = ETAPES[i], st = etatEtapes[i];
+  st.score = 0; st.detail = [];
+
+  e.questions.forEach(function(q, j){
+    var id = qId(i,j), rep = reponseDonnee(i, j, q), juste = null, libRep = "", libAtt = "";
+    var box = document.getElementById("corr_" + id);
+
+    if(q.type === "choice" || q.type === "multi"){
+      var bons = (q.type === "choice") ? [q.correct] : q.correct.slice().sort();
+      var donne = rep.slice().sort();
+      juste = (donne.length === bons.length) && donne.every(function(v, k){ return v === bons[k]; });
+      q.options.forEach(function(o, k){
+        var lab = document.getElementById(id + "_l" + k);
+        if(bons.indexOf(k) >= 0) lab.classList.add("good");
+        else if(donne.indexOf(k) >= 0) lab.classList.add("bad");
+      });
+      var ins = document.querySelectorAll('input[name="' + id + '"]');
+      for(var k = 0; k < ins.length; k++) ins[k].disabled = true;
+      libRep = donne.length ? donne.map(function(k){ return lettre(k); }).join(", ") : "—";
+      libAtt = bons.map(function(k){ return lettre(k); }).join(", ");
+    } else if(q.type === "num"){
+      var val = parseNum(rep);
+      juste = Math.abs(val - q.val) <= q.tol;
+      document.getElementById(id).disabled = true;
+      libRep = nb(val) + " " + q.unit;
+      libAtt = nb(q.val) + " " + q.unit;
+    } else {
+      document.getElementById(id).disabled = true;
+      libRep = String(rep).trim();
+    }
+
+    if(juste === true) st.score++;
+
+    if(q.type === "open"){
+      box.className = "corr open";
+      box.innerHTML = '<div class="verdict">Réponse attendue</div><p style="margin:4px 0">' + q.model + '</p>'
+        + '<div style="font-weight:700;margin-top:8px">Points attendus</div><ul><li>'
+        + q.points.join('</li><li>') + '</li></ul>'
+        + '<span class="ref">' + q.ref + ' · non noté automatiquement — votre rédaction figure dans le bilan PDF</span>';
+    } else {
+      box.className = "corr " + (juste ? "ok" : "ko");
+      box.innerHTML = '<div class="verdict ' + (juste ? "ok" : "ko") + '">'
+        + (juste ? "✔ Bonne réponse" : "✘ Réponse inexacte — attendu : " + libAtt) + '</div>'
+        + '<p style="margin:4px 0">' + q.expl + '</p><span class="ref">' + q.ref + '</span>';
+    }
+    box.classList.remove("hidden");
+
+    st.detail.push({ ask: q.ask, type: q.type, juste: juste, rep: libRep, att: libAtt,
+                     model: q.model || "", points: q.points || [] });
+  });
+
+  st.valide = true;
+  document.getElementById("val_" + i).disabled = true;
+  document.getElementById("val_" + i).textContent = "Étape " + (i + 1) + " validée";
+  document.getElementById("sc_" + i).innerHTML = st.sur
+    ? '<span class="badge-ok">' + st.score + " / " + st.sur + "</span>" : '<span class="badge-ok">Rédigé</span>';
+
+  if(i + 1 < ETAPES.length){
+    var nxt = document.getElementById("etape_" + (i + 1));
+    nxt.classList.remove("locked");
+    document.getElementById("body_" + (i + 1)).classList.remove("hidden");
+    document.getElementById("act_" + (i + 1)).classList.remove("hidden");
+    vers(nxt);
+  } else {
+    document.getElementById("final-msg").textContent =
+      "Toutes les étapes sont validées. Vous pouvez générer votre bilan.";
+    vers(document.getElementById("final-block"));
+  }
+
+  document.getElementById("btn-finish").disabled = !etatEtapes.every(function(x){ return x.valide; });
+  majProgression();
+}
+
+function lettre(k){ return String.fromCharCode(97 + k); }
+function vers(el){ try{ if(el && el.scrollIntoView) el.scrollIntoView({ behavior:"smooth", block:"start" }); }catch(e){} }
+function haut(){ try{ window.scrollTo(0, 0); }catch(e){} }
+
+/* ---------------------- résultat ---------------------- */
+function afficherResultat(){
+  var score = 0, sur = 0;
+  etatEtapes.forEach(function(e){ score += e.score; sur += e.sur; });
+  var pct = Math.round(score / sur * 100);
+  var reussi = pct >= SEUIL;
+  var col = reussi ? "#2F7A4F" : "#B5852A";
+
+  document.getElementById("res-circle").style.background = col;
+  document.getElementById("res-pc").textContent = pct + " %";
+  document.getElementById("res-frac").textContent = score + " / " + sur + " questions notées";
+  document.getElementById("res-open").textContent =
+    "3 questions rédigées ne sont pas comptées dans ce score : elles seront lues par votre formateur.";
+
+  document.getElementById("res-banner").innerHTML = reussi
+    ? '<div class="banner ok"><strong>Réussite — ' + pct + ' % de bonnes réponses.</strong> Vous maîtrisez '
+      + 'l\'identification des statuts et la mécanique de calcul des cotisations. Reprenez tout de même les '
+      + 'corrections des questions manquées avant la séquence suivante.</div>'
+    : '<div class="banner ko"><strong>Seuil de ' + SEUIL + ' % non atteint (' + pct + ' %).</strong> '
+      + 'Reprenez la fiche mémo des statuts, celle des cotisations et le calculateur, puis <strong>refaites '
+      + 'l\'étude de cas</strong> : l\'objectif est de retrouver seul l\'enchaînement revenu → assiette → tranches → total.</div>';
+
+  var t = '<tr><th>Étape</th><th style="width:110px">Score</th></tr>';
+  ETAPES.forEach(function(e, i){
+    var s = etatEtapes[i];
+    t += '<tr><td>' + (i + 1) + '. ' + e.titre + '</td><td>'
+       + (s.sur ? s.score + " / " + s.sur : "rédigé") + '</td></tr>';
+  });
+  document.getElementById("res-table").innerHTML = t;
+
+  document.getElementById("screen-case").classList.add("hidden");
+  document.getElementById("screen-res").classList.remove("hidden");
+  haut();
+  return { score:score, sur:sur, pct:pct, reussi:reussi };
+}
+
+/* ---------------------- PDF ---------------------- */
+function nettoie(s){
+  return String(s).replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&eacute;/g, "é").replace(/\s+/g, " ").trim();
+}
+
+function genererPDF(res){
+  if(!window.jspdf || !window.jspdf.jsPDF){ return false; }
+  var doc = new window.jspdf.jsPDF({ unit:"mm", format:"a4" });
+  var W = 210, M = 16, y = 0, page = 1;
+  var NAVY = [13,43,86], GOLD = [200,169,107], GREEN = [47,122,79], RED = [178,59,59], GREY = [91,102,117];
+  var d = new Date();
+  var dateTxt = d.toLocaleDateString("fr-FR") + " à " + d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+
+  function pied(){
+    doc.setDrawColor(223,230,240); doc.line(M, 283, W - M, 283);
+    doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
+    doc.text("TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A", W / 2, 288, { align:"center" });
+    doc.text("Page " + page, W - M, 288, { align:"right" });
+  }
+  function entete(){
+    doc.setFillColor(NAVY[0],NAVY[1],NAVY[2]); doc.rect(0, 0, W, 20, "F");
+    doc.setFillColor(GOLD[0],GOLD[1],GOLD[2]); doc.rect(0, 20, W, 1.4, "F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(255,255,255);
+    doc.text("TMK PERFORMANCES · FONDAMENTAUX CIBLE PRO", M, 9);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(210,222,238);
+    doc.text("Étude de cas — Statuts et cotisations du TNS (séquences 1 & 2)", M, 15);
+    y = 30;
+  }
+  function saut(h){
+    if(y + h > 278){ pied(); doc.addPage(); page++; entete(); }
+  }
+  function titre(txt){
+    saut(14); doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(NAVY[0],NAVY[1],NAVY[2]);
+    doc.text(txt, M, y); y += 2;
+    doc.setDrawColor(GOLD[0],GOLD[1],GOLD[2]); doc.setLineWidth(0.6); doc.line(M, y, M + 32, y);
+    doc.setLineWidth(0.2); y += 7;
+  }
+  function para(txt, size, color, bold, indent){
+    doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size || 9.5);
+    var c = color || [40,48,60]; doc.setTextColor(c[0], c[1], c[2]);
+    var lignes = doc.splitTextToSize(nettoie(txt), W - 2 * M - (indent || 0));
+    for(var i = 0; i < lignes.length; i++){
+      saut(6); doc.text(lignes[i], M + (indent || 0), y); y += 4.6;
+    }
+  }
+
+  entete();
+
+  /* bloc identité */
+  doc.setFillColor(232,241,252); doc.rect(M, y, W - 2 * M, 26, "F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(NAVY[0],NAVY[1],NAVY[2]);
+  doc.text("Bilan d'étude de cas", M + 5, y + 9);
+  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(40,48,60);
+  doc.text(stagiaire.prenom + " " + stagiaire.nom.toUpperCase(), M + 5, y + 16.5);
+  doc.setFontSize(8.5); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
+  doc.text("Réalisée le " + dateTxt + " — dossier « L'Atelier du Faubourg »", M + 5, y + 22);
+  y += 34;
+
+  /* score */
+  var col = res.reussi ? GREEN : [181,133,42];
+  doc.setFillColor(col[0], col[1], col[2]); doc.rect(M, y, W - 2 * M, 16, "F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(255,255,255);
+  doc.text((res.reussi ? "RÉUSSITE" : "SEUIL NON ATTEINT") + "  —  " + res.pct + " %  (" + res.score
+    + " / " + res.sur + " questions notées)", M + 5, y + 10);
+  y += 20;
+  para("Seuil de réussite fixé à " + SEUIL + " %. Les 3 questions rédigées de l'étape 6 ne sont pas notées "
+     + "automatiquement : elles sont reproduites ci-après pour appréciation du formateur.", 8.5, GREY);
+  y += 3;
+
+  /* bilan par étape */
+  titre("Résultat par étape");
+  ETAPES.forEach(function(e, i){
+    var s = etatEtapes[i];
+    saut(8);
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(40,48,60);
+    doc.text((i + 1) + ". " + nettoie(e.titre), M, y);
+    doc.setFont("helvetica","bold");
+    doc.text(s.sur ? s.score + " / " + s.sur : "rédigé", W - M, y, { align:"right" });
+    y += 6;
+  });
+  y += 4;
+
+  /* détail */
+  titre("Détail des réponses");
+  ETAPES.forEach(function(e, i){
+    var s = etatEtapes[i];
+    saut(12);
+    doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(15,76,129);
+    doc.text("Étape " + (i + 1) + " — " + nettoie(e.titre), M, y); y += 6;
+
+    s.detail.forEach(function(d){
+      if(d.type === "open") return;
+      saut(16);
+      para(nettoie(d.ask), 9, [40,48,60], true);
+      var c = d.juste ? GREEN : RED;
+      para((d.juste ? "✔ " : "✘ ") + "Votre réponse : " + d.rep
+         + (d.juste ? "" : "   |   Attendu : " + d.att), 9, c, false, 4);
+      y += 2;
+    });
+    y += 3;
+  });
+
+  /* questions ouvertes */
+  var ouvertes = [];
+  ETAPES.forEach(function(e, i){
+    etatEtapes[i].detail.forEach(function(d){ if(d.type === "open") ouvertes.push(d); });
+  });
+  if(ouvertes.length){
+    saut(20); titre("Questions rédigées — à apprécier par le formateur");
+    ouvertes.forEach(function(d){
+      saut(24);
+      para(nettoie(d.ask), 9.5, [13,43,86], true);
+      y += 1;
+      para("Rédaction du stagiaire :", 9, [15,76,129], true, 0);
+      para(d.rep && d.rep !== "—" ? d.rep : "(aucune réponse)", 9, [40,48,60], false, 4);
+      y += 2;
+      para("Réponse attendue :", 9, [15,76,129], true, 0);
+      para(nettoie(d.model), 9, GREY, false, 4);
+      para("Points attendus : " + d.points.join(" · "), 8.5, GREY, false, 4);
+      y += 5;
+    });
+  }
+
+  pied();
+  var slug = "Bilan_Etude_de_cas_TNS_S1-S2_" + stagiaire.nom.toUpperCase().replace(/[^A-Za-zÀ-ÿ0-9]/g, "")
+    + "_" + stagiaire.prenom.replace(/[^A-Za-zÀ-ÿ0-9]/g, "") + "_"
+    + d.toISOString().slice(0, 10) + ".pdf";
+  doc.save(slug);
+  return true;
+}
+
+/* ---------------------- démarrage ---------------------- */
+function majStart(){
+  document.getElementById("btn-start").disabled =
+    !(document.getElementById("in-nom").value.trim() && document.getElementById("in-prenom").value.trim());
+}
+document.getElementById("in-nom").addEventListener("input", majStart);
+document.getElementById("in-prenom").addEventListener("input", majStart);
+
+document.getElementById("btn-start").addEventListener("click", function(){
+  stagiaire.nom = document.getElementById("in-nom").value.trim();
+  stagiaire.prenom = document.getElementById("in-prenom").value.trim();
+  document.getElementById("bar-who").textContent = stagiaire.prenom + " " + stagiaire.nom.toUpperCase();
+  document.getElementById("screen-id").classList.add("hidden");
+  document.getElementById("screen-case").classList.remove("hidden");
+  haut();
+});
+
+document.getElementById("btn-finish").addEventListener("click", function(){
+  var res = afficherResultat();
+  var ok = false;
+  if(!pdfFait){ ok = genererPDF(res); pdfFait = ok; }
+  document.getElementById("res-pdf").textContent = pdfFait
+    ? "Votre bilan PDF a été téléchargé. Déposez-le sur la plateforme ou remettez-le à votre formateur."
+    : "Le bilan PDF n'a pas pu être généré automatiquement (connexion indisponible). Prévenez votre formateur.";
+});
+
+document.getElementById("btn-again").addEventListener("click", function(){ location.reload(); });
+
+/* copier-coller désactivé */
+["copy","cut","paste","contextmenu","dragstart"].forEach(function(ev){
+  document.addEventListener(ev, function(e){ e.preventDefault(); return false; });
+});
+
+/* init */
+chargerParametres(function(){
+  renderBareme();
+  buildEtapes();
+  renderEtapes();
+});
+</script>
+</body>
+</html>
